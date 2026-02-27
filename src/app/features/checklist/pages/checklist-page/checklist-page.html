@@ -1,0 +1,130 @@
+<div class="container">
+
+  <h1 class="title">OWASP ASVS Checklist</h1>
+
+  <div class="score-card">
+    Global Score
+    <span class="score">{{ score }}%</span>
+  </div>
+
+  <!-- ========================= -->
+  <!-- LEVEL FILTER -->
+  <!-- ========================= -->
+
+  <h3>Filter by Level</h3>
+
+  <div class="level-buttons">
+    <button 
+      (click)="setLevel(null)"
+      [class.active]="!selectedLevel">
+      All
+    </button>
+
+    <button 
+      (click)="setLevel('1')"
+      [class.active]="selectedLevel === '1'">
+      L1
+    </button>
+
+    <button 
+      (click)="setLevel('2')"
+      [class.active]="selectedLevel === '2'">
+      L2
+    </button>
+
+    <button 
+      (click)="setLevel('3')"
+      [class.active]="selectedLevel === '3'">
+      L3
+    </button>
+  </div>
+
+  <!-- ========================= -->
+  <!-- LEVEL SCORES -->
+  <!-- ========================= -->
+
+  <div class="level-scores">
+    <div>L1: {{ getScoreByLevel('1') }}%</div>
+    <div>L2: {{ getScoreByLevel('2') }}%</div>
+    <div>L3: {{ getScoreByLevel('3') }}%</div>
+  </div>
+
+  <!-- ========================= -->
+  <!-- CATEGORY -->
+  <!-- ========================= -->
+
+  <div *ngIf="currentCategory as category" class="card">
+
+    <h2>
+      {{ category.name }}
+      <span class="category-count">
+        ({{ currentIndex + 1 }} / {{ categories.length }})
+      </span>
+    </h2>
+
+    <ng-container *ngIf="category.requirements.length > 0">
+
+      <div *ngFor="let req of category.requirements">
+
+        <div *ngIf="
+          !selectedLevel ||
+          req.level == selectedLevel ||
+          req.level == 'L' + selectedLevel
+        " class="requirement">
+
+          <input
+            type="checkbox"
+            [(ngModel)]="req.selected"
+            (change)="updateScore()"
+          />
+
+          <div class="req-text">
+            <strong>{{ req.id }}</strong>
+            {{ req.description }}
+            <span class="level-badge">L{{ req.level }}</span>
+          </div>
+
+        </div>
+
+      </div>
+
+    </ng-container>
+
+  </div>
+
+  <!-- ========================= -->
+  <!-- NAVIGATION -->
+  <!-- ========================= -->
+
+  <div class="navigation">
+    <button
+      (click)="previousCategory()"
+      [disabled]="currentIndex === 0">
+      ⬅ Previous
+    </button>
+
+    <button
+      (click)="nextCategory()"
+      [disabled]="currentIndex === categories.length - 1">
+      Next ➡
+    </button>
+  </div>
+
+  <!-- ========================= -->
+  <!-- AI -->
+  <!-- ========================= -->
+
+  <button class="ai-button" (click)="analyzeWithAI()">
+    🤖 Analyze Missing Controls
+  </button>
+
+  <div *ngIf="loading" class="loading">
+    ⏳ Analyzing...
+  </div>
+
+  <div *ngIf="aiResponse" class="ai-response">
+    <h3>AI Recommendations</h3>
+    <pre>{{ aiResponse }}</pre>
+  </div>
+
+</div>
